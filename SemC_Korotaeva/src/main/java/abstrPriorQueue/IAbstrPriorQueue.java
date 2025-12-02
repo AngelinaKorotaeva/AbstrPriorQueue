@@ -1,6 +1,8 @@
 package abstrPriorQueue;
 
-public interface IAbstrPriorQueue<T> {
+import java.util.Iterator;
+
+public interface IAbstrPriorQueue<T> extends Iterable<T>{
     /**
      * Zruší všechny vložené datové objekty.
      */
@@ -48,4 +50,11 @@ public interface IAbstrPriorQueue<T> {
      * @return celé číslo.
      */
     int rank(T data);
+    
+    /**
+     * Vytvoří iterátor PF.
+     * @return vytvoreny iterator.
+     */
+    @Override
+    Iterator<T> iterator();
 }

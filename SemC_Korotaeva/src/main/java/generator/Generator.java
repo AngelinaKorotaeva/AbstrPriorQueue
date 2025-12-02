@@ -2,10 +2,8 @@ package generator;
 
 import abstrDoubleList.AbstrDoubleList;
 import abstrDoubleList.IAbstrDoubleList;
-import enumClass.EnumPozice;
-import java.util.NoSuchElementException;
 import java.util.Random;
-import tabZaznamu.Zaznam;
+import priorQueueZaznam.Zaznam;
 import spravaOblasti.Oblast;
 import spravaOblasti.SpravaOblasti;
 
@@ -22,7 +20,10 @@ public class Generator {
 
     public Oblast generateOblast(int id_oblast) {
         int kapacita = rnd.nextInt(19) + 2;
-        Oblast oblast = new Oblast(id_oblast, kapacita);
+        
+        int sortedKapacita = rnd.nextInt(kapacita) + 2;
+        
+        Oblast oblast = new Oblast(id_oblast, kapacita, sortedKapacita);
         int pocetZaznamu = rnd.nextInt(kapacita - 1) + 1;
 
         int[] poleID = new int[pocetZaznamu];
@@ -43,7 +44,7 @@ public class Generator {
                 poleID[i] = zaznam.getID();
             }
             
-            oblast.getZaznamy().vloz(zaznam.getID(), zaznam);
+            oblast.getZaznamy().vloz(zaznam);
         }
         return oblast;
     }

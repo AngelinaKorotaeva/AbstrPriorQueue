@@ -3,9 +3,8 @@ package praceZSoubory;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
-import spravaOblasti.Oblast;
+import priorQueueZaznam.Zaznam;
 import spravaOblasti.SpravaOblasti;
-import tabZaznamu.Zaznam;
 
 public class CteniZText {
     

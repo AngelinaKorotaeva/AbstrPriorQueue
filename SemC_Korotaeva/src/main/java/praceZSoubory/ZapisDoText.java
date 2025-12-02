@@ -7,9 +7,9 @@ import java.io.PrintWriter;
 import java.util.Iterator;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import priorQueueZaznam.Zaznam;
 import spravaOblasti.Oblast;
 import spravaOblasti.SpravaOblasti;
-import tabZaznamu.Zaznam;
 
 public class ZapisDoText {
 
@@ -30,7 +30,7 @@ public class ZapisDoText {
                 Oblast ob = null;
                 while (iteratorOblast.hasNext()) {
                     ob = iteratorOblast.next();
-                    Iterator<Zaznam> iteratorZaznam = ob.getZaznamy().vytvorIterator(ETypProhl.SIRKA);
+                    Iterator<Zaznam> iteratorZaznam = ob.getZaznamy().iterator();
                     Zaznam zaznam = null;
                     while (iteratorZaznam.hasNext()) {
                         zaznam = iteratorZaznam.next();

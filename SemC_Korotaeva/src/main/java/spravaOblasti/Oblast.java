@@ -1,19 +1,19 @@
 package spravaOblasti;
 
-import tabZaznamu.ITabZaznamu;
-import tabZaznamu.TabZaznamu;
+import priorQueueZaznam.IPriorQueueZaznam;
+import priorQueueZaznam.PriorQueueZaznam;
 
 public class Oblast {
     private int ID;
     private int maxKapacita;
     private int aktKapacita;
-    private final TabZaznamu tabZaznamu;
+    private final PriorQueueZaznam queue;
 
-    public Oblast(int ID, int maxKapacita) {
+    public Oblast(int ID, int maxKapacita, int sortedKapacita) {
         this.ID = ID;
         this.maxKapacita = maxKapacita;
         this.aktKapacita = 0;
-        this.tabZaznamu = new TabZaznamu();
+        this.queue = new PriorQueueZaznam(sortedKapacita);
     }
 
     public int getID() {
@@ -33,15 +33,15 @@ public class Oblast {
     }
 
     public int getAktKapacita() {
-        return tabZaznamu.getPocetZaznamu();
+        return queue.getPocetZaznamu();
     }
 
-    public ITabZaznamu getZaznamy() {
-        return tabZaznamu;
+    public IPriorQueueZaznam getZaznamy() {
+        return queue;
     }
 
     @Override
     public String toString() {
-        return "Oblast " + ID + ", maxKapacita: " + maxKapacita + ", aktKapacita: " + getAktKapacita() + ", zaznamy: ";
+        return "Oblast " + ID + ", maxKapacita: " + maxKapacita + ", aktKapacita: " + getAktKapacita();
     }
 }

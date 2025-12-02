@@ -6,14 +6,18 @@ import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T>, Iterable<T>{
-    
+public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
+
     private final Comparator<? super T> comparator;
     private final IAbstrDoubleList<T> seznam;
-    
-    public AbstrPriorQueue(Comparator<? super T> comparator) {
+    private final int sortedKapacita;
+    private int sortedCount;
+
+    public AbstrPriorQueue(Comparator<? super T> comparator, int sortedKapacita) {
         this.comparator = comparator;
         this.seznam = new AbstrDoubleList<>();
+        this.sortedKapacita = sortedKapacita;
+        this.sortedCount = 0;
     }
 
     @Override
@@ -29,32 +33,48 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T>, Iterable<T>{
     @Override
     public void vloz(T data) {
         prvekNeniNull(data);
-        
+
         if (jePrazdny()) {
             seznam.vlozPrvni(data);
+            sortedCount++;
             return;
         }
-        
-        seznam.zpristupniPrvni();
-        while (true) {
-            T current = seznam.zpristupniAktualni();
-            if (comparator.compare(data, current) > 0) {
-                seznam.vlozPredchudce(data);
-                return;
+
+        if (sortedCount < sortedKapacita) {
+            seznam.zpristupniPrvni();
+            int index = 0;
+
+            while (index < sortedCount) {
+                T current = seznam.zpristupniAktualni();
+
+                if (comparator.compare(data, current) > 0) {
+                    seznam.vlozPredchudce(data);
+                    sortedCount++;
+                    return;
+                }
+
+                index++;
+                if (index < sortedCount) {
+                    seznam.zpristupniNaslednika();
+                }
             }
-            try {
-                seznam.zpristupniNaslednika();
-            } catch (NoSuchElementException e) {
-                seznam.vlozPosledni(data);
-                return;
-            }
+
+            seznam.vlozPosledni(data);
+            sortedCount++;
+            return;
         }
+        seznam.vlozPosledni(data);
     }
 
     @Override
     public T odeberMax() {
         prazdnySeznam();
-        return seznam.odeberPrvni();
+
+        T odebradaData = seznam.odeberPrvni();
+        if (sortedCount > 0) {
+            sortedCount--;
+        }
+        return odebradaData;
     }
 
     @Override
@@ -66,8 +86,41 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T>, Iterable<T>{
     @Override
     public void preorganizuj() {
         prazdnySeznam();
-        
-        AbstrDoubleList<T> newList = new AbstrDoubleList<>();
+
+        if (sortedCount <= sortedKapacita) {
+            return;
+        }
+
+        seznam.zpristupniPrvni();
+        for (int i = 0; i < sortedCount; i++) {
+            seznam.zpristupniNaslednika();
+        }
+
+        while (true) {
+            T data;
+            try {
+                data = seznam.zpristupniAktualni();
+            } catch (NoSuchElementException ex) {
+                break;
+            }
+
+            boolean hasNext = true;
+            try {
+                seznam.zpristupniNaslednika();
+            } catch (NoSuchElementException ex) {
+                hasNext = false;
+            }
+
+            seznam.odeberPredchudce(); 
+
+            vloz(data);
+
+            if (hasNext) {
+                seznam.zpristupniPosledni();
+            } else {
+                break;
+            }
+        }
     }
 
     @Override
@@ -77,33 +130,39 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T>, Iterable<T>{
         }
         seznam.zpristupniPrvni();
         int index = 1;
-        
+
         while (index < k) {
-            seznam.zpristupniNaslednika();
+            try {
+                seznam.zpristupniNaslednika();
+            } catch (Exception ex) {
+                break;
+            }
             index++;
         }
-        
+
         return seznam.zpristupniAktualni();
     }
 
     @Override
     public int rank(T data) {
         int pocet = 0;
-        
+
         Iterator it = seznam.iterator();
-        
+
         while (it.hasNext()) {
             T item = (T) it.next();
-            if (comparator.compare(item, data) > 0) pocet++;
+            if (comparator.compare(item, data) > 0) {
+                pocet++;
+            }
         }
         return pocet;
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<T> iterator() {
         return seznam.iterator();
     }
-    
+
     private void prazdnySeznam() {
         if (jePrazdny()) {
             throw new NoSuchElementException();
@@ -115,5 +174,4 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T>, Iterable<T>{
             throw new NullPointerException();
         }
     }
-    
 }

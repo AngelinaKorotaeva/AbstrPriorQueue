@@ -2,12 +2,12 @@ package spravaOblasti;
 
 import abstrDoubleList.AbstrDoubleList;
 import abstrDoubleList.IAbstrDoubleList;
-import tabZaznamu.Zaznam;
 import enumClass.EnumPozice;
 import generator.Generator;
 import java.util.Iterator;
 import java.util.Random;
 import java.util.function.Consumer;
+import priorQueueZaznam.Zaznam;
 
 public class SpravaOblasti implements ISpravaOblasti {
 
@@ -117,6 +117,8 @@ public class SpravaOblasti implements ISpravaOblasti {
 
         Random rand = new Random();
         int kapacita = rand.nextInt(7) + 2;
+        
+        int sortedKapacita = rand.nextInt(kapacita) + 2;
 
         boolean vlozeno = false;
         Iterator<Oblast> iterator = oblasti.iterator();
@@ -124,24 +126,25 @@ public class SpravaOblasti implements ISpravaOblasti {
         while (iterator.hasNext()) {
             Oblast oblast = iterator.next();
             if (oblast.getAktKapacita() < oblast.getMaxKapacita()) {
-                oblast.getZaznamy().vloz(zaznam.getID(), zaznam);
+                oblast.getZaznamy().vloz(zaznam);
                 vlozeno = true;
                 break;
             }
         }
 
         if (!vlozeno) {
-            Oblast oblast = new Oblast(ID_oblast, kapacita);
+            Oblast oblast = new Oblast(ID_oblast, kapacita, sortedKapacita);
             ID_oblast++;
             vlozOblast(oblast, EnumPozice.POSLEDNI);
-            oblast.getZaznamy().vloz(zaznam.getID(), zaznam);
+            oblast.getZaznamy().vloz(zaznam);
+            //oblast.getZaznamy().vloz(zaznam.getID(), zaznam);
         }
     }
     
-    @Override
-    public void vlozZaznamPozice(Zaznam zaznam){
-        aktualniOblast.getZaznamy().vloz(zaznam.getID(), zaznam);
-    }
+//    @Override
+//    public void vlozZaznamPozice(Zaznam zaznam){
+//        aktualniOblast.getZaznamy().vloz(zaznam.getID(), zaznam);
+//    }
     
     @Override
     public void odeberZaznam(Zaznam zaznam) {

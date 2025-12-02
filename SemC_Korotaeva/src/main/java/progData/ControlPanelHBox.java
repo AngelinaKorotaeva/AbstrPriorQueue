@@ -26,9 +26,9 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import praceZSoubory.CteniZText;
 import praceZSoubory.ZapisDoText;
+import priorQueueZaznam.Zaznam;
 import spravaOblasti.Oblast;
 import spravaOblasti.SpravaOblasti;
-import tabZaznamu.Zaznam;
 
 public class ControlPanelHBox {
 
@@ -266,7 +266,7 @@ public class ControlPanelHBox {
                                         alert.showAndWait();
                                     } else {
                                         if (aktualniOblast.getAktKapacita() < aktualniOblast.getMaxKapacita()) {
-                                            spravaOblasti.vlozZaznamPozice(zaznam);
+                                            //spravaOblasti.vlozZaznamPozice(zaznam);
                                             vyplneniListu();
                                             vyplneniZaznamu();
                                         } else {
@@ -392,27 +392,27 @@ public class ControlPanelHBox {
 
                 btnOk.setOnAction((eventOk) -> {
                     if (!tfID.getText().isEmpty()) {
-                        try {
-                            Zaznam zaznam = aktualniOblast.getZaznamy().najdi(Integer.parseInt(tfID.getText()));
-                            if (zaznam == null) {
-                                Alert alert = new Alert(Alert.AlertType.ERROR);
-                                alert.setTitle("Error");
-                                alert.setHeaderText("Zaznam neexistuje.");
-                                alert.setContentText(null);
-                                alert.showAndWait();
-                            } else {
-                                spravaOblasti.odeberZaznam(zaznam);
-                                aktualniOblast = spravaOblasti.zpristupniOblast(EnumPozice.AKTUALNI);
-                                vyplneniListu();
-                                vyplneniZaznamu();
-                            }
-                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
-                            Alert alert = new Alert(Alert.AlertType.ERROR);
-                            alert.setTitle("Error");
-                            alert.setHeaderText("Chyba při odebirani zaznamu.");
-                            alert.setContentText(ex.getMessage());
-                            alert.showAndWait();
-                        }
+//                        try {
+//                            Zaznam zaznam = aktualniOblast.getZaznamy().najdi(Integer.parseInt(tfID.getText()));
+//                            if (zaznam == null) {
+//                                Alert alert = new Alert(Alert.AlertType.ERROR);
+//                                alert.setTitle("Error");
+//                                alert.setHeaderText("Zaznam neexistuje.");
+//                                alert.setContentText(null);
+//                                alert.showAndWait();
+//                            } else {
+//                                spravaOblasti.odeberZaznam(zaznam);
+//                                aktualniOblast = spravaOblasti.zpristupniOblast(EnumPozice.AKTUALNI);
+//                                vyplneniListu();
+//                                vyplneniZaznamu();
+//                            }
+//                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
+//                            Alert alert = new Alert(Alert.AlertType.ERROR);
+//                            alert.setTitle("Error");
+//                            alert.setHeaderText("Chyba při odebirani zaznamu.");
+//                            alert.setContentText(ex.getMessage());
+//                            alert.showAndWait();
+//                        }
                     } else {
                         Alert alert = new Alert(Alert.AlertType.ERROR);
                         alert.setTitle("Error");
@@ -537,7 +537,7 @@ public class ControlPanelHBox {
     private void vyplneniZaznamu() {
         obsListZaznam.clear();
         if (typProhl.getSelectionModel().getSelectedItem() == ETypProhl.SIRKA) {
-            Iterator<Zaznam> it = aktualniOblast.getZaznamy().vytvorIterator(ETypProhl.SIRKA);
+            Iterator<Zaznam> it = aktualniOblast.getZaznamy().iterator();
             Zaznam zaznam = null;
             while (it.hasNext()) {
                 zaznam = it.next();
@@ -545,7 +545,7 @@ public class ControlPanelHBox {
             }
             listZaznamy.setItems(obsListZaznam);
         } else if (typProhl.getSelectionModel().getSelectedItem() == ETypProhl.HLOUBKA) {
-            Iterator it = aktualniOblast.getZaznamy().vytvorIterator(ETypProhl.HLOUBKA);
+            Iterator it = aktualniOblast.getZaznamy().iterator();
 
             while (it.hasNext()) {
                 obsListZaznam.add(it.next().toString());

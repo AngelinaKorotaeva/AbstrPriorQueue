@@ -1,7 +1,7 @@
 package spravaOblasti;
 
-import tabZaznamu.Zaznam;
 import enumClass.EnumPozice;
+import priorQueueZaznam.Zaznam;
 
 public interface ISpravaOblasti extends Iterable{
     
@@ -24,7 +24,7 @@ public interface ISpravaOblasti extends Iterable{
      * @param zaznam
      * @throws - V případě že je oblast zaplněna, vyvolá výjimku.
      **/
-    void vlozZaznamPozice(Zaznam zaznam);
+    //void vlozZaznamPozice(Zaznam zaznam);
     
     /**
      * Při odebírání záznamu z BVS odebere odkaz na stejný záznam i z příslušného ADL.
