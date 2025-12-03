@@ -21,7 +21,7 @@ public class Generator {
     }
 
     public Oblast generateOblast(int id_oblast) {
-        int sortedKapacita = rnd.nextInt(20) + 3;
+        int sortedKapacita = rnd.nextInt(16) + 3;
         int kapacita = sortedKapacita + 5;
         
         Oblast oblast = new Oblast(id_oblast, kapacita, sortedKapacita);

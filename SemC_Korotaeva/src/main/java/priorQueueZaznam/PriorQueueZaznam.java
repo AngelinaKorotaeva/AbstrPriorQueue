@@ -11,7 +11,7 @@ public class PriorQueueZaznam implements IPriorQueueZaznam<Zaznam> {
     private int pocetZaznamu;
 
     public PriorQueueZaznam(int sortedKapacita) {
-        Comparator<Zaznam> cmp = (a, b) -> Integer.compare(b.getPriority(), a.getPriority());
+        Comparator<Zaznam> cmp = (a, b) -> Integer.compare(a.getPriority(), b.getPriority());
         this.abstrPriorQueue = new AbstrPriorQueue(cmp, sortedKapacita);
         this.pocetZaznamu = 0;
     }
