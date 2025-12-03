@@ -33,6 +33,13 @@ public interface ISpravaOblasti extends Iterable{
     void odeberZaznam(Zaznam zaznam);
     
     /**
+     * 
+     */
+    void odeberMaxZaznam();
+    
+    void zmenPrioritu(Zaznam zaznam, int priority);
+    
+    /**
      * Zpřístupní záznam z požadované pozice (první, poslední, předchůdce, následník, aktuální).
      * @param pozice
      * @return záznam z požadované pozice

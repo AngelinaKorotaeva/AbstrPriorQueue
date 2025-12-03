@@ -24,7 +24,7 @@ public class SpravaOblasti implements ISpravaOblasti {
         Oblast novaOblast = generator.generateOblast(ID_oblast);
         ID_oblast++;
         vlozOblast(novaOblast, EnumPozice.PRVNI);
-        aktualniOblast = null;
+        aktualniOblast = oblasti.zpristupniPrvni();
     }
 
     public SpravaOblasti(IAbstrDoubleList<Oblast> oblasti) {
@@ -34,7 +34,7 @@ public class SpravaOblasti implements ISpravaOblasti {
         Oblast novaOblast = generator.generateOblast(ID_oblast);
         ID_oblast++;
         vlozOblast(novaOblast, EnumPozice.PRVNI);
-        aktualniOblast = null;
+        aktualniOblast = oblasti.zpristupniPrvni();
     }
 
     private void vlozOblast(Oblast oblast, EnumPozice pozice) {
@@ -77,7 +77,7 @@ public class SpravaOblasti implements ISpravaOblasti {
                 odebranaOblast = oblasti.odeberNaslednika();
             }
         }
-        if (oblasti.jePrazdny()){
+        if (oblasti.jePrazdny()) {
             zrus();
         }
         return odebranaOblast;
@@ -117,7 +117,7 @@ public class SpravaOblasti implements ISpravaOblasti {
 
         Random rand = new Random();
         int kapacita = rand.nextInt(7) + 2;
-        
+
         int sortedKapacita = rand.nextInt(kapacita) + 2;
 
         boolean vlozeno = false;
@@ -137,27 +137,52 @@ public class SpravaOblasti implements ISpravaOblasti {
             ID_oblast++;
             vlozOblast(oblast, EnumPozice.POSLEDNI);
             oblast.getZaznamy().vloz(zaznam);
-            //oblast.getZaznamy().vloz(zaznam.getID(), zaznam);
         }
     }
-    
-//    @Override
-//    public void vlozZaznamPozice(Zaznam zaznam){
-//        aktualniOblast.getZaznamy().vloz(zaznam.getID(), zaznam);
-//    }
-    
+
     @Override
     public void odeberZaznam(Zaznam zaznam) {
         if (zaznam == null) {
             throw new NullPointerException();
         }
-        
+        if (aktualniOblast == null) {
+            return;
+        }
+        if (aktualniOblast.getAktKapacita() == 0) {
+            return;
+        }
+
+        aktualniOblast.getZaznamy().odeber(zaznam.getPriority());
+        if (aktualniOblast.getAktKapacita() == 0) {
+            odeberOblast(EnumPozice.AKTUALNI);
+            aktualniOblast = oblasti.zpristupniPrvni();
+        }
+    }
+
+    @Override
+    public void odeberMaxZaznam() {
+        if (aktualniOblast.getAktKapacita() == 0) {
+            return;
+        }
         if (aktualniOblast != null) {
-            aktualniOblast.getZaznamy().odeber(zaznam.getID());
+            aktualniOblast.getZaznamy().odeberMax();
             if (aktualniOblast.getAktKapacita() == 0) {
                 odeberOblast(EnumPozice.AKTUALNI);
                 aktualniOblast = oblasti.zpristupniPrvni();
             }
+        }
+    }
+
+    @Override
+    public void zmenPrioritu(Zaznam zaznam, int priority) {
+        if (zaznam == null) {
+            throw new NullPointerException();
+        }
+        if (aktualniOblast.getAktKapacita() == 0) {
+            return;
+        }
+        if (aktualniOblast != null) {
+            aktualniOblast.getZaznamy().zmenPrioritu(zaznam, priority);
         }
     }
 
@@ -184,5 +209,9 @@ public class SpravaOblasti implements ISpravaOblasti {
     @Override
     public Iterator<Oblast> iterator() {
         return oblasti.iterator();
+    }
+
+    public Oblast getAktualniOblast() {
+        return aktualniOblast;
     }
 }

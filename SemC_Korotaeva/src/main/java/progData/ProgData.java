@@ -10,7 +10,7 @@ public class ProgData extends Application {
     private static final SpravaOblasti spravaOblasti = new SpravaOblasti();
     private ControlPanelHBox hBox;
     
-    private static final int ROOT_WIDTH = 700;
+    private static final int ROOT_WIDTH = 750;
     private static final int ROOT_HEIGHT = 500;
     private static final int SPACING = 10;
     

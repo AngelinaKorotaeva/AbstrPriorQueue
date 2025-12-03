@@ -15,13 +15,14 @@ public class Generator {
     public Zaznam generateZaznam() {
         id_zaznam = rnd.nextInt(99) + 2;
         Zaznam zaznam = new Zaznam(id_zaznam, "Zaznam" + id_zaznam);
+        int priorita = rnd.nextInt(59) + 2;
+        zaznam.setPriority(priorita);
         return zaznam;
     }
 
     public Oblast generateOblast(int id_oblast) {
-        int kapacita = rnd.nextInt(19) + 2;
-        
-        int sortedKapacita = rnd.nextInt(kapacita) + 2;
+        int sortedKapacita = rnd.nextInt(20) + 3;
+        int kapacita = sortedKapacita + 5;
         
         Oblast oblast = new Oblast(id_oblast, kapacita, sortedKapacita);
         int pocetZaznamu = rnd.nextInt(kapacita - 1) + 1;

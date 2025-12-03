@@ -8,10 +8,12 @@ public class Oblast {
     private int maxKapacita;
     private int aktKapacita;
     private final PriorQueueZaznam queue;
+    private int sortedKapacita;
 
     public Oblast(int ID, int maxKapacita, int sortedKapacita) {
         this.ID = ID;
         this.maxKapacita = maxKapacita;
+        this.sortedKapacita = sortedKapacita;
         this.aktKapacita = 0;
         this.queue = new PriorQueueZaznam(sortedKapacita);
     }
@@ -42,6 +44,7 @@ public class Oblast {
 
     @Override
     public String toString() {
-        return "Oblast " + ID + ", maxKapacita: " + maxKapacita + ", aktKapacita: " + getAktKapacita();
+        return "Oblast " + ID + " (" + getAktKapacita() + "/" + 
+                maxKapacita + "), sorted kapacita: " + sortedKapacita;
     }
 }

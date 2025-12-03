@@ -251,6 +251,13 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
                     return data;
                 }
             }
+
+            @Override
+            public void remove() {
+                prazdnySeznam();
+            }
+            
+            
         };
     }
 

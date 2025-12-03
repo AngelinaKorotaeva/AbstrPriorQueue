@@ -47,7 +47,7 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
             while (index < sortedCount) {
                 T current = seznam.zpristupniAktualni();
 
-                if (comparator.compare(data, current) > 0) {
+                if (comparator.compare(current, data) > 0) {
                     seznam.vlozPredchudce(data);
                     sortedCount++;
                     return;
@@ -87,39 +87,21 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
     public void preorganizuj() {
         prazdnySeznam();
 
-        if (sortedCount <= sortedKapacita) {
-            return;
+        IAbstrDoubleList<T> list = new AbstrDoubleList();
+        Iterator it = seznam.iterator();
+        T item = null;
+        while (it.hasNext()) {
+            item = (T) it.next();
+            list.vlozPosledni(item);
         }
-
-        seznam.zpristupniPrvni();
-        for (int i = 0; i < sortedCount; i++) {
-            seznam.zpristupniNaslednika();
-        }
-
-        while (true) {
-            T data;
-            try {
-                data = seznam.zpristupniAktualni();
-            } catch (NoSuchElementException ex) {
-                break;
-            }
-
-            boolean hasNext = true;
-            try {
-                seznam.zpristupniNaslednika();
-            } catch (NoSuchElementException ex) {
-                hasNext = false;
-            }
-
-            seznam.odeberPredchudce(); 
-
-            vloz(data);
-
-            if (hasNext) {
-                seznam.zpristupniPosledni();
-            } else {
-                break;
-            }
+        seznam.zrus();
+        sortedCount = 0;
+        
+        it = list.iterator();
+        
+        while (it.hasNext()) {
+            item = (T) it.next();
+            vloz(item);
         }
     }
 

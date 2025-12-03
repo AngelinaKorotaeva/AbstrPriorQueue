@@ -46,17 +46,21 @@ public class ControlPanelHBox {
     private final Button btnGenerateAll = new Button("Generate all");
     private final Button btnImport = new Button("Import");
     private final Button btnSave = new Button("Save");
-    private final Button btnNovyZaznam = new Button("Novy zaznam");
     private final Button btnZrus = new Button("Vymazat");
+    private final Button btnNovyZaznam = new Button("Novy zaznam");
     private final Button btnOdeberZaznam = new Button("Odeber zaznam");
+    private final Button btnOdeberMaxZaznam = new Button("Odeber max");
+    private final Button btnZmenPrioritu = new Button("Zmena priority");
+    private final Button btnPreorganizuj = new Button("Preorganizuj");
+    private final Button btnZpristupni = new Button("Zpristupni max. zaznam");
+    private final Button btnSelect = new Button("Select");
+    private final Button btnRank = new Button("Rank");
 
-    private final ChoiceBox<EnumPozice> odeberOblast = new ChoiceBox<>();
     private final ChoiceBox<EnumPozice> zpristupniOblast = new ChoiceBox<>();
-    private final ChoiceBox<ETypProhl> typProhl = new ChoiceBox<>();
 
     private final Label labelZpristupniOblast = new Label("Zpristupni oblast:");
     private final Label labelSeznamOblasti = new Label("Seznam oblasti:");
-    private final Label labelZaznamy = new Label("Prochazeni stromu podle typu (SIRKA/HLOUBKA) :");
+    private final Label labelZpristupniZaznam = new Label("Zpristupni zaznam:");
 
     private static final int ROOT_WIDTH = 900;
     private static final int ROOT_HEIGHT = 430;
@@ -70,26 +74,29 @@ public class ControlPanelHBox {
 
     private SpravaOblasti spravaOblasti;
     private Oblast aktualniOblast = null;
+    private Zaznam aktualniZaznam = null;
 
     private final ObservableList<EnumPozice> pozice = FXCollections.observableArrayList(EnumPozice.values());
-    private final ObservableList<ETypProhl> typProhlObsList = FXCollections.observableArrayList(ETypProhl.values());
 
     public ControlPanelHBox(HBox hbox, SpravaOblasti spravaOblasti) {
 
         this.spravaOblasti = spravaOblasti;
 
-        odeberOblast.setItems(pozice);
-        odeberOblast.getSelectionModel().clearSelection();
         zpristupniOblast.setItems(pozice);
         zpristupniOblast.getSelectionModel().clearSelection();
-        typProhl.setItems(typProhlObsList);
-        typProhl.getSelectionModel().clearSelection();
 
         this.btnGenerateAll.setPrefWidth(GENERATE_ALL_WIDTH);
         this.btnImport.setPrefWidth(IMPORT_WIDTH);
         this.btnSave.setPrefWidth(SAVE_WIDTH);
         this.btnZrus.setPrefWidth(WIDTH);
         this.btnNovyZaznam.setPrefWidth(VELKY_WIDTH);
+        this.btnOdeberZaznam.setPrefWidth(VELKY_WIDTH);
+        this.btnOdeberMaxZaznam.setPrefWidth(130);
+        this.btnZmenPrioritu.setPrefWidth(VELKY_WIDTH);
+        this.btnPreorganizuj.setPrefWidth(VELKY_WIDTH);
+        this.btnZpristupni.setPrefWidth(130);
+        this.btnSelect.setPrefWidth(WIDTH);
+        this.btnRank.setPrefWidth(WIDTH);
         this.zpristupniOblast.setPrefWidth(VELKY_WIDTH);
 
         this.listOblasti = new ListView();
@@ -102,9 +109,14 @@ public class ControlPanelHBox {
         btnImportAction();
         btnSaveAction();
         btnNovyZaznamAction();
-        odeberZaznamAction();
+        btnOdeberZaznamAction();
+        btnOdeberMaxZaznamAction();
+        btnZmenPriorituAction();
+        btnPreorganizujAction();
+        btnZpristupniAction();
+        btnSelectAction();
+        btnRankAction();
         zpristupniOblastAction();
-        typProhlAction();
         btnZrusAction();
 
         GridPane grid = new GridPane();
@@ -119,13 +131,13 @@ public class ControlPanelHBox {
         grid.setAlignment(Pos.CENTER);
         grid.setVgap(SPACING);
         grid.setHgap(SPACING);
-        grid.setMinSize(700, 480);
+        grid.setMinSize(750, 480);
         grid.setPadding(new Insets(SPACING, SPACING, SPACING, SPACING));
 
-        hboxPanel1.getChildren().addAll(btnGenerateAll, btnNovyZaznam, btnOdeberZaznam, btnZrus);
-        hboxPanel2.getChildren().addAll(labelZpristupniOblast, zpristupniOblast);
-        hboxPanel3.getChildren().addAll(labelZaznamy, typProhl);
-        hboxPanel4.getChildren().addAll(btnImport, btnSave);
+        hboxPanel1.getChildren().addAll(btnNovyZaznam, btnOdeberZaznam, btnOdeberMaxZaznam);
+        hboxPanel2.getChildren().addAll(labelZpristupniOblast, zpristupniOblast, labelZpristupniZaznam, btnZpristupni);
+        hboxPanel3.getChildren().addAll(btnZmenPrioritu, btnPreorganizuj,btnSelect, btnRank);
+        hboxPanel4.getChildren().addAll(btnGenerateAll, btnZrus, btnImport, btnSave);
 
         hboxPanel1.setMaxSize(ROOT_WIDTH, HBOX_HEIGHT);
         hboxPanel1.setSpacing(SPACING);
@@ -144,7 +156,6 @@ public class ControlPanelHBox {
 
         labelSeznamOblasti.setMaxSize(350, 30);
         listOblasti.setMaxSize(350, 420);
-        labelZaznamy.setMaxSize(350, 30);
         listZaznamy.setMaxSize(380, 400);
 
         VBox vboxRight = new VBox();
@@ -153,16 +164,15 @@ public class ControlPanelHBox {
         vboxRight.getChildren().addAll(labelSeznamOblasti, listOblasti);
 
         VBox vboxCenter = new VBox();
-        vboxCenter.setMaxSize(450, 450);
+        vboxCenter.setMaxSize(500, 450);
 
         GridPane gridCenter = new GridPane();
         gridCenter.setAlignment(Pos.CENTER);
-        gridCenter.add(labelZaznamy, 0, 0);
-        gridCenter.add(listZaznamy, 0, 1);
-        gridCenter.add(hboxPanel1, 0, 2);
-        gridCenter.add(hboxPanel2, 0, 3);
-        gridCenter.add(hboxPanel3, 0, 4);
-        gridCenter.add(hboxPanel4, 0, 5);
+        gridCenter.add(listZaznamy, 0, 0);
+        gridCenter.add(hboxPanel1, 0, 1);
+        gridCenter.add(hboxPanel2, 0, 2);
+        gridCenter.add(hboxPanel3, 0, 3);
+        gridCenter.add(hboxPanel4, 0, 4);
         gridCenter.setVgap(SPACING);
         gridCenter.setHgap(SPACING);
         gridCenter.setPadding(new Insets(SPACING, SPACING, SPACING, SPACING));
@@ -181,8 +191,9 @@ public class ControlPanelHBox {
             obsListZaznam.clear();
             listZaznamy.setItems(obsListZaznam);
             spravaOblasti = generator.generatePole(spravaOblasti);
-
+            aktualniOblast = spravaOblasti.getAktualniOblast();
             vyplneniListu();
+            vyplneniZaznamu();
         });
     }
 
@@ -313,7 +324,7 @@ public class ControlPanelHBox {
                 grid.add(tfID, 1, 0);
                 grid.add(labelJmeno, 0, 1);
                 grid.add(tfJmeno, 1, 1);
-                grid.add(   box, 0, 2);
+                grid.add(box, 0, 2);
                 grid.add(btnOk, 0, 3);
                 grid.add(btnCancel, 1, 3);
                 Scene scene = new Scene(grid);
@@ -352,7 +363,6 @@ public class ControlPanelHBox {
                             obsListZaznam.clear();
                             listZaznamy.setItems(obsListZaznam);
 
-                            typProhl.getSelectionModel().select(ETypProhl.SIRKA);
                             vyplneniZaznamu();
                         }
                     }
@@ -375,7 +385,7 @@ public class ControlPanelHBox {
         });
     }
 
-    private void odeberZaznamAction() {
+    private void btnOdeberZaznamAction() {
         btnOdeberZaznam.setOnAction((event) -> {
             if (!obsListOblast.isEmpty() && aktualniOblast != null) {
                 Stage stage = new Stage();
@@ -392,27 +402,42 @@ public class ControlPanelHBox {
 
                 btnOk.setOnAction((eventOk) -> {
                     if (!tfID.getText().isEmpty()) {
-//                        try {
-//                            Zaznam zaznam = aktualniOblast.getZaznamy().najdi(Integer.parseInt(tfID.getText()));
-//                            if (zaznam == null) {
-//                                Alert alert = new Alert(Alert.AlertType.ERROR);
-//                                alert.setTitle("Error");
-//                                alert.setHeaderText("Zaznam neexistuje.");
-//                                alert.setContentText(null);
-//                                alert.showAndWait();
-//                            } else {
-//                                spravaOblasti.odeberZaznam(zaznam);
-//                                aktualniOblast = spravaOblasti.zpristupniOblast(EnumPozice.AKTUALNI);
-//                                vyplneniListu();
-//                                vyplneniZaznamu();
-//                            }
-//                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
-//                            Alert alert = new Alert(Alert.AlertType.ERROR);
-//                            alert.setTitle("Error");
-//                            alert.setHeaderText("Chyba při odebirani zaznamu.");
-//                            alert.setContentText(ex.getMessage());
-//                            alert.showAndWait();
-//                        }
+                        try {
+                            Iterator<Zaznam> it = aktualniOblast.getZaznamy().iterator();
+                            Zaznam zaznam = null;
+                            while (it.hasNext()) {
+                                zaznam = it.next();
+                                if (zaznam.getID() == Integer.parseInt(tfID.getText())) {
+                                    spravaOblasti.odeberZaznam(zaznam);
+                                    vyplneniListu();
+                                    vyplneniZaznamu();
+                                    break;
+                                }
+                                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                                alert.setTitle("");
+                                alert.setHeaderText(null);
+                                alert.setContentText("Zaznam neexistuje.");
+                                alert.showAndWait();
+                            }
+                            if (zaznam == null) {
+                                Alert alert = new Alert(Alert.AlertType.ERROR);
+                                alert.setTitle("Error");
+                                alert.setHeaderText("Zaznam neexistuje.");
+                                alert.setContentText(null);
+                                alert.showAndWait();
+                            } else {
+                                spravaOblasti.odeberZaznam(zaznam);
+                                aktualniOblast = spravaOblasti.zpristupniOblast(EnumPozice.AKTUALNI);
+                                vyplneniListu();
+                                vyplneniZaznamu();
+                            }
+                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
+                            Alert alert = new Alert(Alert.AlertType.ERROR);
+                            alert.setTitle("Error");
+                            alert.setHeaderText("Chyba při odebirani zaznamu.");
+                            alert.setContentText(ex.getMessage());
+                            alert.showAndWait();
+                        }
                     } else {
                         Alert alert = new Alert(Alert.AlertType.ERROR);
                         alert.setTitle("Error");
@@ -465,32 +490,304 @@ public class ControlPanelHBox {
         });
     }
 
-    private void typProhlAction() {
-        typProhl.setOnAction((event) -> {
-            if (!obsListOblast.isEmpty()) {
-                try {
-                    if (aktualniOblast == null) {
+    private void btnOdeberMaxZaznamAction() {
+        btnOdeberMaxZaznam.setOnAction((event) -> {
+            spravaOblasti.odeberMaxZaznam();
+            vyplneniListu();
+            vyplneniZaznamu();
+        });
+    }
+
+    private void btnZmenPriorituAction() {
+        btnZmenPrioritu.setOnAction((event) -> {
+            try {
+                Stage stage = new Stage();
+                GridPane grid = new GridPane();
+                Label labelID = new Label("Zadejte ID zaznamu: ");
+                Label labelPriorita = new Label("Zadejte novu prioritu: ");
+                labelID.setPrefWidth(130);
+                labelPriorita.setPrefWidth(130);
+
+                TextField tfID = new TextField();
+                TextField tfPriorita = new TextField();
+                Button btnOk = new Button("Ok");
+                Button btnCancel = new Button("Cancel");
+                tfID.setPrefWidth(90);
+                tfPriorita.setPrefWidth(90);
+                btnOk.setPrefWidth(90);
+                btnCancel.setPrefWidth(90);
+
+                btnOk.setOnAction((eventOk) -> {
+                    if (!tfID.getText().isEmpty() && !tfPriorita.getText().isEmpty()) {
+                        try {
+                            Iterator<Zaznam> it = aktualniOblast.getZaznamy().iterator();
+                            Zaznam zaznam = null;
+                            boolean existuje = false;
+                            while (it.hasNext()) {
+                                zaznam = it.next();
+                                if (zaznam.getID() == Integer.parseInt(tfID.getText())) {
+                                    spravaOblasti.zmenPrioritu(zaznam, Integer.parseInt(tfPriorita.getText()));
+                                    vyplneniZaznamu();
+                                    existuje = true;
+                                    break;
+                                }
+                            }
+                            if (!existuje) {
+                                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                                alert.setTitle("");
+                                alert.setHeaderText(null);
+                                alert.setContentText("Zaznam neexistuje.");
+                                alert.showAndWait();
+                            }
+                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
+                            Alert alert = new Alert(Alert.AlertType.ERROR);
+                            alert.setTitle("Error");
+                            alert.setHeaderText("Chyba při vytvoření zaznamu.");
+                            alert.setContentText(ex.getMessage());
+                            alert.showAndWait();
+                        }
+                    } else {
                         Alert alert = new Alert(Alert.AlertType.ERROR);
                         alert.setTitle("Error");
                         alert.setHeaderText(null);
-                        alert.setContentText("Aktualní oblast nenastavena.");
+                        alert.setContentText("Špatně zadané údaje.");
                         alert.showAndWait();
-                    } else {
-                        vyplneniZaznamu();
                     }
-
-                } catch (Exception ex) {
-                    Alert alert = new Alert(Alert.AlertType.ERROR);
-                    alert.setTitle("Error");
-                    alert.setHeaderText(null);
-                    alert.setContentText(ex.getMessage());
-                    alert.showAndWait();
+                    stage.close();
                 }
+                );
+
+                btnCancel.setOnAction((eventCance) -> {
+                    stage.close();
+                });
+
+                grid.setPadding(
+                        new Insets(SPACING, SPACING, SPACING, SPACING));
+                grid.setHgap(SPACING);
+
+                grid.setVgap(SPACING);
+
+                grid.setMaxSize(
+                        400, 600);
+                grid.add(labelID, 0, 0);
+                grid.add(tfID, 1, 0);
+                grid.add(labelPriorita, 0, 1);
+                grid.add(tfPriorita, 1, 1);
+                grid.add(btnOk, 0, 2);
+                grid.add(btnCancel, 1, 2);
+                Scene scene = new Scene(grid);
+
+                stage.setScene(scene);
+
+                stage.setResizable(false);
+                stage.show();
+
+            } catch (Exception ex) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText(null);
+                alert.setContentText(ex.getMessage());
+                alert.showAndWait();
+            }
+        });
+    }
+    
+    private void btnPreorganizujAction() {
+        btnPreorganizuj.setOnAction((event) -> {
+            aktualniOblast.getZaznamy().preorganizuj();
+            vyplneniZaznamu();
+        });
+    }
+
+    private void btnZpristupniAction() {
+        btnZpristupni.setOnAction((event) -> {
+            if (aktualniOblast != null) {
+                Oblast oblast = spravaOblasti.zpristupniOblast(EnumPozice.AKTUALNI);
+                aktualniZaznam = (Zaznam) oblast.getZaznamy().zpristupni();
+                vyplneniZaznamu();
             } else {
                 Alert alert = new Alert(Alert.AlertType.ERROR);
                 alert.setTitle("Error");
                 alert.setHeaderText(null);
-                alert.setContentText("Seznam je prazdný.");
+                alert.setContentText("Aktualní oblast nenastavena.");
+                alert.showAndWait();
+            }
+        });
+    }
+
+    private void btnSelectAction() {
+        btnSelect.setOnAction((event) -> {
+            try {
+                Stage stage = new Stage();
+                GridPane grid = new GridPane();
+                Label labelPriorita = new Label("Zadejte prioritu zaznamu: ");
+                labelPriorita.setPrefWidth(90);
+
+                TextField tfPriorita = new TextField();
+                Button btnOk = new Button("Ok");
+                Button btnCancel = new Button("Cancel");
+                tfPriorita.setPrefWidth(90);
+                btnOk.setPrefWidth(90);
+                btnCancel.setPrefWidth(90);
+
+                btnOk.setOnAction((eventOk) -> {
+                    if (!tfPriorita.getText().isEmpty()) {
+                        try {
+                            if (aktualniOblast != null) {
+                                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                                alert.setTitle("Select zaznam");
+                                alert.setHeaderText("Zaznam s k-tou nejvyšší prioritou:");
+                                alert.setContentText(aktualniOblast.getZaznamy()
+                                        .select(Integer.parseInt(tfPriorita.getText())).toString());
+                                alert.showAndWait();
+                            } else {
+                                Alert alert = new Alert(Alert.AlertType.ERROR);
+                                alert.setTitle("Error");
+                                alert.setHeaderText(null);
+                                alert.setContentText("Aktualní oblast nenastavena.");
+                                alert.showAndWait();
+                            }
+                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
+                            Alert alert = new Alert(Alert.AlertType.ERROR);
+                            alert.setTitle("Error");
+                            alert.setHeaderText("Chyba při vytvoření zaznamu.");
+                            alert.setContentText(ex.getMessage());
+                            alert.showAndWait();
+                        }
+                    } else {
+                        Alert alert = new Alert(Alert.AlertType.ERROR);
+                        alert.setTitle("Error");
+                        alert.setHeaderText(null);
+                        alert.setContentText("Špatně zadané údaje.");
+                        alert.showAndWait();
+                    }
+                    stage.close();
+                }
+                );
+
+                btnCancel.setOnAction((eventCance) -> {
+                    stage.close();
+                });
+
+                grid.setPadding(
+                        new Insets(SPACING, SPACING, SPACING, SPACING));
+                grid.setHgap(SPACING);
+
+                grid.setVgap(SPACING);
+
+                grid.setMaxSize(
+                        400, 600);
+                grid.add(labelPriorita, 0, 0);
+                grid.add(tfPriorita, 1, 0);
+                grid.add(btnOk, 0, 1);
+                grid.add(btnCancel, 1, 1);
+                Scene scene = new Scene(grid);
+
+                stage.setScene(scene);
+
+                stage.setResizable(false);
+                stage.show();
+
+            } catch (Exception ex) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText(null);
+                alert.setContentText(ex.getMessage());
+                alert.showAndWait();
+            }
+        });
+    }
+
+    private void btnRankAction() {
+        btnRank.setOnAction((event) -> {
+            try {
+                Stage stage = new Stage();
+                GridPane grid = new GridPane();
+                Label labelID = new Label("Zadejte id zaznamu: ");
+                labelID.setPrefWidth(90);
+
+                TextField tfID = new TextField();
+                Button btnOk = new Button("Ok");
+                Button btnCancel = new Button("Cancel");
+                tfID.setPrefWidth(90);
+                btnOk.setPrefWidth(90);
+                btnCancel.setPrefWidth(90);
+
+                btnOk.setOnAction((eventOk) -> {
+                    if (!tfID.getText().isEmpty()) {
+                        try {
+                            if (aktualniOblast != null) {
+                                Iterator<Zaznam> it = aktualniOblast.getZaznamy().iterator();
+                                Zaznam zaznam = null;
+                                while (it.hasNext()) {
+                                    zaznam = it.next();
+                                    if (zaznam.getID() == Integer.parseInt(tfID.getText())) {
+                                        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                                        alert.setTitle("Rank zaznam");
+                                        alert.setHeaderText("Cislo, kolik zaznamu má vyšší prioritu než vstupní zaznam:");
+                                        alert.setContentText("" + aktualniOblast.getZaznamy().rank(zaznam));
+                                        alert.showAndWait();
+                                        break;
+                                    }
+                                }
+                                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                                alert.setTitle("");
+                                alert.setHeaderText(null);
+                                alert.setContentText("Zaznam neexistuje.");
+                                alert.showAndWait();
+                            } else {
+                                Alert alert = new Alert(Alert.AlertType.ERROR);
+                                alert.setTitle("Error");
+                                alert.setHeaderText(null);
+                                alert.setContentText("Aktualní oblast nenastavena.");
+                                alert.showAndWait();
+                            }
+                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
+                            Alert alert = new Alert(Alert.AlertType.ERROR);
+                            alert.setTitle("Error");
+                            alert.setHeaderText("Chyba při vytvoření zaznamu.");
+                            alert.setContentText(ex.getMessage());
+                            alert.showAndWait();
+                        }
+                    } else {
+                        Alert alert = new Alert(Alert.AlertType.ERROR);
+                        alert.setTitle("Error");
+                        alert.setHeaderText(null);
+                        alert.setContentText("Špatně zadané údaje.");
+                        alert.showAndWait();
+                    }
+                    stage.close();
+                }
+                );
+
+                btnCancel.setOnAction((eventCance) -> {
+                    stage.close();
+                });
+
+                grid.setPadding(
+                        new Insets(SPACING, SPACING, SPACING, SPACING));
+                grid.setHgap(SPACING);
+
+                grid.setVgap(SPACING);
+
+                grid.setMaxSize(
+                        400, 600);
+                grid.add(labelID, 0, 0);
+                grid.add(tfID, 1, 0);
+                grid.add(btnOk, 0, 1);
+                grid.add(btnCancel, 1, 1);
+                Scene scene = new Scene(grid);
+
+                stage.setScene(scene);
+
+                stage.setResizable(false);
+                stage.show();
+
+            } catch (Exception ex) {
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText(null);
+                alert.setContentText(ex.getMessage());
                 alert.showAndWait();
             }
         });
@@ -530,27 +827,24 @@ public class ControlPanelHBox {
         listZaznamy.addEventFilter(MouseEvent.MOUSE_CLICKED, event -> {
             if (listZaznamy.getSelectionModel().getSelectedItem() != null) {
                 listZaznamy.getSelectionModel().clearSelection();
+                if (aktualniZaznam != null) {
+                    listZaznamy.getSelectionModel().select(aktualniZaznam.toString());
+                }
             }
         });
     }
 
     private void vyplneniZaznamu() {
         obsListZaznam.clear();
-        if (typProhl.getSelectionModel().getSelectedItem() == ETypProhl.SIRKA) {
-            Iterator<Zaznam> it = aktualniOblast.getZaznamy().iterator();
-            Zaznam zaznam = null;
-            while (it.hasNext()) {
-                zaznam = it.next();
-                obsListZaznam.add(zaznam.toString());
-            }
-            listZaznamy.setItems(obsListZaznam);
-        } else if (typProhl.getSelectionModel().getSelectedItem() == ETypProhl.HLOUBKA) {
-            Iterator it = aktualniOblast.getZaznamy().iterator();
-
-            while (it.hasNext()) {
-                obsListZaznam.add(it.next().toString());
-            }
-            listZaznamy.setItems(obsListZaznam);
+        Iterator<Zaznam> it = aktualniOblast.getZaznamy().iterator();
+        Zaznam zaznam = null;
+        while (it.hasNext()) {
+            zaznam = it.next();
+            obsListZaznam.add(zaznam.toString());
+        }
+        listZaznamy.setItems(obsListZaznam);
+        if (aktualniZaznam != null) {
+            listZaznamy.getSelectionModel().select(aktualniZaznam.toString());
         }
     }
 
