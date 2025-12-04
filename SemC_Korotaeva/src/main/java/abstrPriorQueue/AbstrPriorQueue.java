@@ -87,19 +87,28 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
     public void preorganizuj() {
         prazdnySeznam();
 
-        int count = sortedCount;
+        seznam.zpristupniPrvni();
+        T[] arr = (T[]) new Object[seznam.getPocetPrvku()];
+        int ind = 0;
+        while (true) {
+            arr[ind++] = seznam.zpristupniAktualni();
+            System.out.println(seznam.zpristupniAktualni());
+            try {
+                seznam.zpristupniNaslednika();
+            } catch (NullPointerException ex) {
+                break;
+            }
+        }
+
+        java.util.Arrays.sort(arr, comparator.reversed());
+        seznam.zrus();
         sortedCount = 0;
 
-        seznam.zpristupniPrvni();
-        for (int i = 1; i < count; i++) {
-            T current = seznam.zpristupniNaslednika();
-            T data = current;
-            seznam.odeberAktualni();
-            vloz(data);
+        for (int i = 0; i < ind; i++) {
+            vloz(arr[i]);
+            System.out.println(arr[i]);
         }
-        
-        
-        
+
 //        seznam.zpristupniPrvni();
 //        T[] arr = (T[]) new Object[sortedCount];
 //        for (int i = 0; i < sortedCount; i++) {

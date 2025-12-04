@@ -117,5 +117,7 @@ public interface IAbstrDoubleList<T> extends Iterable{
      * @throws NullPointerException pokud aktualni prvek je null
      */
     T odeberPredchudce();
+
+    public int getPocetPrvku();
     
 }

@@ -3,9 +3,10 @@ package generator;
 import abstrDoubleList.AbstrDoubleList;
 import abstrDoubleList.IAbstrDoubleList;
 import java.util.Random;
+import priorQueueZaznam.PriorQueueZaznam;
 import priorQueueZaznam.Zaznam;
 import spravaOblasti.Oblast;
-import spravaOblasti.SpravaOblasti;
+//import spravaOblasti.SpravaOblasti;
 
 public class Generator {
 
@@ -19,9 +20,17 @@ public class Generator {
         zaznam.setPriority(priorita);
         return zaznam;
     }
+    
+    public PriorQueueZaznam generateZaznamy(PriorQueueZaznam prior, int sortedKapacita) {
+        int kapacita = sortedKapacita + 5;
+        prior = new PriorQueueZaznam(sortedKapacita);
+        for (int i = 0; i < kapacita; i++) {
+            prior.vloz(generateZaznam());
+        }
+        return prior;
+    }
 
-    public Oblast generateOblast(int id_oblast) {
-        int sortedKapacita = rnd.nextInt(16) + 3;
+    public Oblast generateOblast(int id_oblast, int sortedKapacita) {
         int kapacita = sortedKapacita + 5;
         
         Oblast oblast = new Oblast(id_oblast, kapacita, sortedKapacita);
@@ -49,19 +58,19 @@ public class Generator {
         }
         return oblast;
     }
-
-    public SpravaOblasti generatePole(SpravaOblasti spravaOblasti) {
-        IAbstrDoubleList<Oblast> list = new AbstrDoubleList<>();
-
-        int pocetOblasti = rnd.nextInt(9) + 2;
-        for (int i = 0; i < pocetOblasti; i++) {
-            Oblast oblast = generateOblast(spravaOblasti.getID_oblast());
-            spravaOblasti.setID_oblast(spravaOblasti.getID_oblast() + 1);
-            list.vlozPosledni(oblast);
-        }
-
-        spravaOblasti = new SpravaOblasti(list);
-
-        return spravaOblasti;
-    }
+//
+//    public SpravaOblasti generatePole(SpravaOblasti spravaOblasti, int sortedKapacita) {
+//        IAbstrDoubleList<Oblast> list = new AbstrDoubleList<>();
+//
+//        int pocetOblasti = rnd.nextInt(9) + 2;
+//        for (int i = 0; i < pocetOblasti; i++) {
+//            Oblast oblast = generateOblast(spravaOblasti.getID_oblast(), sortedKapacita);
+//            spravaOblasti.setID_oblast(spravaOblasti.getID_oblast() + 1);
+//            list.vlozPosledni(oblast);
+//        }
+//
+//        spravaOblasti = new SpravaOblasti(list);
+//
+//        return spravaOblasti;
+//    }
 }

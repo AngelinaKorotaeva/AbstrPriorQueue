@@ -4,13 +4,14 @@ import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
-import spravaOblasti.SpravaOblasti;
+import priorQueueZaznam.PriorQueueZaznam;
+//import spravaOblasti.SpravaOblasti;
 
 public class ProgData extends Application {
-    private static final SpravaOblasti spravaOblasti = new SpravaOblasti();
+    private static final PriorQueueZaznam prior = new PriorQueueZaznam();
     private ControlPanelHBox hBox;
     
-    private static final int ROOT_WIDTH = 750;
+    private static final int ROOT_WIDTH = 520;
     private static final int ROOT_HEIGHT = 500;
     private static final int SPACING = 10;
     
@@ -23,7 +24,7 @@ public class ProgData extends Application {
         HBox hbox = new HBox();
         hbox.setSpacing(SPACING);
         hbox.setFillHeight(true);
-        hBox = new ControlPanelHBox(hbox, spravaOblasti);
+        hBox = new ControlPanelHBox(hbox, prior);
         
         Scene scene = new Scene(hbox,ROOT_WIDTH,ROOT_HEIGHT);
         primaryStage.setScene(scene);

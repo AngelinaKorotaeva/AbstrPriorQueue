@@ -8,11 +8,13 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
     private Node<T> prvni;
     private Node<T> posledni;
     private Node<T> aktualni;
+    private int pocetPrvku;
 
     public AbstrDoubleList() {
         this.prvni = null;
         this.posledni = null;
         this.aktualni = null;
+        pocetPrvku = 0;
     }
 
     @Override
@@ -20,6 +22,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
         prvni = null;
         posledni = null;
         aktualni = null;
+        pocetPrvku = 0;
     }
 
     @Override
@@ -40,6 +43,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
             prvni.predchudce = prvek;
             prvni = prvek;
         }
+        pocetPrvku++;
     }
 
     @Override
@@ -55,6 +59,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
             posledni.naslednik = prvek;
             posledni = prvek;
         }
+        pocetPrvku++;
     }
 
     @Override
@@ -73,6 +78,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
         } else {
             posledni = prvek;
         }
+        pocetPrvku++;
     }
 
     @Override
@@ -91,6 +97,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
         } else {
             prvni = prvek;
         }
+        pocetPrvku++;
     }
 
     @Override
@@ -156,6 +163,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
             }
             aktualni = prvni;
         }
+        pocetPrvku--;
         return odebranyPrvek.data;
     }
 
@@ -172,6 +180,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
             prvni = prvni.naslednik;
             prvni.predchudce = null;
         }
+        pocetPrvku--;
         return odebranyPrvek.data;
     }
 
@@ -188,6 +197,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
             posledni = posledni.predchudce;
             posledni.naslednik = null;
         }
+        pocetPrvku--;
         return odebranyPrvek.data;
     }
 
@@ -206,6 +216,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
                 aktualni.naslednik = odebranyPrvek.naslednik;
                 odebranyPrvek.naslednik.predchudce = aktualni;
             }
+            pocetPrvku--;
             return odebranyPrvek.data;
         }
     }
@@ -225,6 +236,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
                 aktualni.predchudce = odebranyPrvek.predchudce;
                 odebranyPrvek.predchudce.naslednik = aktualni;
             }
+            pocetPrvku--;
             return odebranyPrvek.data;
         }
     }
@@ -277,6 +289,11 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
         if (aktualni == null){
             throw new NoSuchElementException();
         }
+    }
+
+    @Override
+    public int getPocetPrvku() {
+        return pocetPrvku;
     }
 
     private static class Node<T> {

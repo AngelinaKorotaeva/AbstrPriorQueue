@@ -9,6 +9,10 @@ public class PriorQueueZaznam implements IPriorQueueZaznam<Zaznam> {
 
     IAbstrPriorQueue<Zaznam> abstrPriorQueue;
     private int pocetZaznamu;
+    
+    public PriorQueueZaznam() {
+        super();
+    }
 
     public PriorQueueZaznam(int sortedKapacita) {
         Comparator<Zaznam> cmp = (a, b) -> Integer.compare(a.getPriority(), b.getPriority());
