@@ -87,36 +87,38 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
     public void preorganizuj() {
         prazdnySeznam();
 
-//        int count = sortedCount;
-//        sortedCount = 0;
+        int count = sortedCount;
+        sortedCount = 0;
+
+        seznam.zpristupniPrvni();
+        for (int i = 1; i < count; i++) {
+            T current = seznam.zpristupniNaslednika();
+            T data = current;
+            seznam.odeberAktualni();
+            vloz(data);
+        }
+        
+        
+        
+//        seznam.zpristupniPrvni();
+//        T[] arr = (T[]) new Object[sortedCount];
+//        for (int i = 0; i < sortedCount; i++) {
+//            arr[i] = seznam.zpristupniAktualni();
+//            if (i + 1 < sortedCount) {
+//                seznam.zpristupniNaslednika();
+//            }
+//        }
+//
+//        java.util.Arrays.sort(arr, comparator.reversed());
 //
 //        seznam.zpristupniPrvni();
-//
-//        for (int i = 1; i < count; i++) {
-//            T current = seznam.zpristupniNaslednika();
-//            T data = current;
+//        for (int i = 0; i < sortedCount; i++) {
 //            seznam.odeberAktualni();
-//            vloz(data);
+//            seznam.vlozPredchudce(arr[i]);
+//            if (i + 1 < sortedCount) {
+//                seznam.zpristupniNaslednika();
+//            }
 //        }
-        seznam.zpristupniPrvni();
-        T[] arr = (T[]) new Object[sortedCount];
-        for (int i = 0; i < sortedCount; i++) {
-            arr[i] = seznam.zpristupniAktualni();
-            if (i + 1 < sortedCount) {
-                seznam.zpristupniNaslednika();
-            }
-        }
-
-        java.util.Arrays.sort(arr, comparator.reversed());
-
-        seznam.zpristupniPrvni();
-        for (int i = 0; i < sortedCount; i++) {
-            seznam.odeberAktualni();
-            seznam.vlozPredchudce(arr[i]);
-            if (i + 1 < sortedCount) {
-                seznam.zpristupniNaslednika();
-            }
-        }
     }
 
     @Override
