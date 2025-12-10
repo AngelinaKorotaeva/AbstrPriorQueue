@@ -243,10 +243,11 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
 
     @Override
 
-
     public Iterator<T> iterator() {
         return new Iterator<T>() {
             private Node<T> prvek = prvni;
+            private Node<T> posledniNext = null;
+            private boolean canRemove = false;
 
             @Override
             public boolean hasNext() {
@@ -257,19 +258,41 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
             public T next() {
                 if (!hasNext()) {
                     throw new NoSuchElementException();
-                } else {
-                    T data = prvek.data;
-                    prvek = prvek.naslednik;
-                    return data;
                 }
+                posledniNext = prvek;
+                prvek = prvek.naslednik;
+                canRemove = true;
+                return posledniNext.data;
             }
 
             @Override
             public void remove() {
-                prazdnySeznam();
+                if (!canRemove) {
+                    throw new IllegalStateException();
+                }
+
+                if (posledniNext == prvni) {
+                    prvni = posledniNext.naslednik;
+                    if (prvni != null) {
+                        prvni.predchudce = null;
+                    }
+                    if (posledniNext == posledni) {
+                        posledni = null;
+                    }
+                } else if (posledniNext == posledni) {
+                    posledni = posledniNext.predchudce;
+                    if (posledni != null) {
+                        posledni.naslednik = null;
+                    }
+                } else {
+                    posledniNext.predchudce.naslednik = posledniNext.naslednik;
+                    posledniNext.naslednik.predchudce = posledniNext.predchudce;
+                }
+
+                pocetPrvku--;
+                posledniNext = null;
+                canRemove = false;
             }
-            
-            
         };
     }
 
@@ -284,9 +307,9 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
             throw new NullPointerException();
         }
     }
-    
-    private void aktualniNenastaven(){
-        if (aktualni == null){
+
+    private void aktualniNenastaven() {
+        if (aktualni == null) {
             throw new NoSuchElementException();
         }
     }
@@ -297,6 +320,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
     }
 
     private static class Node<T> {
+
         T data;
         Node<T> predchudce;
         Node<T> naslednik;

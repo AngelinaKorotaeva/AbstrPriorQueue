@@ -2,8 +2,10 @@ package abstrPriorQueue;
 
 import abstrDoubleList.AbstrDoubleList;
 import abstrDoubleList.IAbstrDoubleList;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
@@ -11,13 +13,13 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
     private final Comparator<? super T> comparator;
     private final IAbstrDoubleList<T> seznam;
     private final int sortedKapacita;
-    private int sortedCount;
+    private int count;
 
     public AbstrPriorQueue(Comparator<? super T> comparator, int sortedKapacita) {
         this.comparator = comparator;
         this.seznam = new AbstrDoubleList<>();
         this.sortedKapacita = sortedKapacita;
-        this.sortedCount = 0;
+        this.count = 0;
     }
 
     @Override
@@ -36,33 +38,33 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
 
         if (jePrazdny()) {
             seznam.vlozPrvni(data);
-            sortedCount++;
+            count++;
             return;
         }
 
-        if (sortedCount < sortedKapacita) {
+        if (count < sortedKapacita) {
             seznam.zpristupniPrvni();
             int index = 0;
 
-            while (index < sortedCount) {
+            while (index < count) {
                 T current = seznam.zpristupniAktualni();
 
                 if (comparator.compare(current, data) < 0) {
                     seznam.vlozPredchudce(data);
-                    sortedCount++;
+                    count++;
                     return;
                 }
-
                 index++;
-                if (index < sortedCount) {
+                if (index < count) {
                     seznam.zpristupniNaslednika();
                 }
             }
 
             seznam.vlozPosledni(data);
-            sortedCount++;
+            count++;
             return;
         }
+        count++;
         seznam.vlozPosledni(data);
     }
 
@@ -71,8 +73,8 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
         prazdnySeznam();
 
         T odebradaData = seznam.odeberPrvni();
-        if (sortedCount > 0) {
-            sortedCount--;
+        if (count > 0) {
+            count--;
         }
         return odebradaData;
     }
@@ -83,51 +85,85 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
         return seznam.zpristupniPrvni();
     }
 
+    private void vlozData(T data) {
+        if (count == 0) {
+            seznam.vlozPrvni(data);
+            count++;
+            return;
+        }
+
+        seznam.zpristupniPrvni();
+
+        int index = 0;
+
+        while (index < sortedKapacita) {
+
+            T current = seznam.zpristupniAktualni();
+
+            if (comparator.compare(data, current) > 0) {
+                seznam.vlozPredchudce(data);
+                count++;
+                return;
+            }
+
+            try {
+                seznam.zpristupniNaslednika();
+            } catch (Exception e) {
+                break;
+            }
+
+            index++;
+        }
+
+        seznam.vlozPosledni(data);
+        count++;
+    }
+
     @Override
     public void preorganizuj() {
         prazdnySeznam();
 
+        if (count <= sortedKapacita) {
+            while (!jePrazdny()) {
+                vlozData(seznam.odeberPrvni());
+            }
+            return;
+        }
+        
+        IAbstrDoubleList<T> sortedPart = new AbstrDoubleList<>();
         seznam.zpristupniPrvni();
-        T[] arr = (T[]) new Object[seznam.getPocetPrvku()];
-        int ind = 0;
+        for (int i = 0; i < sortedKapacita; i++) {
+            sortedPart.vlozPosledni(seznam.zpristupniAktualni());
+            if (i < sortedKapacita - 1) {
+                try {
+                    seznam.zpristupniNaslednika();
+                } catch (Exception e) {
+                    break;
+                }
+            }
+        }
+
+        List<T> unsortedPart = new ArrayList<>();
         while (true) {
-            arr[ind++] = seznam.zpristupniAktualni();
-            System.out.println(seznam.zpristupniAktualni());
             try {
-                seznam.zpristupniNaslednika();
-            } catch (NullPointerException ex) {
+                T next = seznam.zpristupniNaslednika();
+                unsortedPart.add(next);
+            } catch (Exception e) {
                 break;
             }
         }
 
-        java.util.Arrays.sort(arr, comparator.reversed());
         seznam.zrus();
-        sortedCount = 0;
+        count = 0;
 
-        for (int i = 0; i < ind; i++) {
-            vloz(arr[i]);
-            System.out.println(arr[i]);
+        Iterator it = sortedPart.iterator();
+        while (it.hasNext()) {
+            vlozData((T) it.next());
         }
 
-//        seznam.zpristupniPrvni();
-//        T[] arr = (T[]) new Object[sortedCount];
-//        for (int i = 0; i < sortedCount; i++) {
-//            arr[i] = seznam.zpristupniAktualni();
-//            if (i + 1 < sortedCount) {
-//                seznam.zpristupniNaslednika();
-//            }
-//        }
-//
-//        java.util.Arrays.sort(arr, comparator.reversed());
-//
-//        seznam.zpristupniPrvni();
-//        for (int i = 0; i < sortedCount; i++) {
-//            seznam.odeberAktualni();
-//            seznam.vlozPredchudce(arr[i]);
-//            if (i + 1 < sortedCount) {
-//                seznam.zpristupniNaslednika();
-//            }
-//        }
+        for (T t : unsortedPart) {
+            vlozData(t);
+        }
     }
 
     @Override
