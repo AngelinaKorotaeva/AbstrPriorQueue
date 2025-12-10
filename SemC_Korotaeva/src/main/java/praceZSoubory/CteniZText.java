@@ -4,7 +4,6 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import priorQueueZaznam.Zaznam;
-//import spravaOblasti.SpravaOblasti;
 import java.util.Random;
 import priorQueueZaznam.PriorQueueZaznam;
 

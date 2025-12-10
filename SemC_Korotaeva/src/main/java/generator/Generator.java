@@ -1,12 +1,8 @@
 package generator;
 
-import abstrDoubleList.AbstrDoubleList;
-import abstrDoubleList.IAbstrDoubleList;
 import java.util.Random;
 import priorQueueZaznam.PriorQueueZaznam;
 import priorQueueZaznam.Zaznam;
-import spravaOblasti.Oblast;
-//import spravaOblasti.SpravaOblasti;
 
 public class Generator {
 
@@ -28,35 +24,6 @@ public class Generator {
             prior.vloz(generateZaznam());
         }
         return prior;
-    }
-
-    public Oblast generateOblast(int id_oblast, int sortedKapacita) {
-        int kapacita = sortedKapacita + 5;
-
-        Oblast oblast = new Oblast(id_oblast, kapacita, sortedKapacita);
-        int pocetZaznamu = rnd.nextInt(kapacita - 1) + 1;
-
-        int[] poleID = new int[pocetZaznamu];
-
-        for (int i = 0; i < pocetZaznamu; i++) {
-            Zaznam zaznam = generateZaznam();
-            if (i != 0) {
-                for (int j = 0; j < i; j++) {
-                    if (poleID[j] == zaznam.getID()) {
-                        int inx = poleID[j];
-                        while (inx == zaznam.getID()) {
-                            zaznam = generateZaznam();
-                        }
-                        break;
-                    }
-                }
-            } else {
-                poleID[i] = zaznam.getID();
-            }
-
-            oblast.getZaznamy().vloz(zaznam);
-        }
-        return oblast;
     }
 
     public void generateZaznamyDoExistujici(PriorQueueZaznam pq, int n) {
