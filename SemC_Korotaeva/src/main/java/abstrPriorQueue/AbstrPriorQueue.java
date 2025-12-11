@@ -143,11 +143,11 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
             }
         }
 
-        List<T> unsortedPart = new ArrayList<>();
+        IAbstrDoubleList<T> unsortedPart = new AbstrDoubleList<>();
         while (true) {
             try {
                 T next = seznam.zpristupniNaslednika();
-                unsortedPart.add(next);
+                unsortedPart.vlozPosledni(next);
             } catch (Exception e) {
                 break;
             }
@@ -161,8 +161,9 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
             vlozData((T) it.next());
         }
 
-        for (T t : unsortedPart) {
-            vlozData(t);
+        it = unsortedPart.iterator();
+        while (it.hasNext()) {
+            vlozData((T) it.next());
         }
     }
 
