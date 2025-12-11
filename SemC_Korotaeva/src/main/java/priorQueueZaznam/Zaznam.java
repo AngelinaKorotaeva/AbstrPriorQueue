@@ -32,20 +32,20 @@ public class Zaznam {
         this.priority = priority;
     }
 
-//    @Override
-//    public boolean equals(Object obj) {
-//        if (this == obj) {
-//            return true;
-//        }
-//        if (!(obj instanceof Zaznam other)) {
-//            return false;
-//        }
-//        return this.priority == other.priority;
-//    }
-//
-//    @Override
-//    public int hashCode() {
-//        return Integer.hashCode(priority);
-//    }
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Zaznam other)) {
+            return false;
+        }
+        return this.priority == other.priority;
+    }
+
+    @Override
+    public int hashCode() {
+        return Integer.hashCode(priority);
+    }
 
 }
