@@ -181,7 +181,7 @@ public class ControlPanelHBox {
 
                 btnOk.setOnAction((eventOk) -> {
                     if (!tfVel.getText().isEmpty()) {
-                        try {
+//                        try {
                             int vel = Integer.parseInt(tfVel.getText());
                             priorQueueZaznam.zrus();
                             generator.generateZaznamyDoExistujici(priorQueueZaznam, vel);
@@ -191,13 +191,13 @@ public class ControlPanelHBox {
 
                             sortedKapacita = vel;
                             vyplneniZaznamu();
-                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
-                            Alert alert = new Alert(Alert.AlertType.ERROR);
-                            alert.setTitle("Error");
-                            alert.setHeaderText("Chyba při vytvoření zaznamu.");
-                            alert.setContentText(ex.getMessage());
-                            alert.showAndWait();
-                        }
+//                        } catch (NullPointerException | NumberFormatException | NoSuchElementException ex) {
+//                            Alert alert = new Alert(Alert.AlertType.ERROR);
+//                            alert.setTitle("Error");
+//                            alert.setHeaderText("Chyba při vytvoření zaznamu.");
+//                            alert.setContentText(ex.getMessage());
+//                            alert.showAndWait();
+//                        }
                     } else {
                         Alert alert = new Alert(Alert.AlertType.ERROR);
                         alert.setTitle("Error");
