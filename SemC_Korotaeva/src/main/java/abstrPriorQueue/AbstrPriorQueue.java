@@ -135,35 +135,16 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
 
         if (!unsortedPart.jePrazdny()) {
             while (true) {
-                Iterator<T> it = unsortedPart.iterator();
-                if (!it.hasNext()) {
-                    break;
-                }
-
-                T max = it.next();
-                while (it.hasNext()) {
-                    T next = it.next();
-                    if (comparator.compare(next, max) > 0) {
-                        max = next;
-                    }
-                }
-
-                T maxUnsorted = max;
-
+                T maxUnsorted = najdiMax();
                 T posledniSorted = sortedPart.zpristupniPosledni();
+
                 if (comparator.compare(maxUnsorted, posledniSorted) <= 0) {
                     break;
                 }
 
-                it = unsortedPart.iterator();
-                while (it.hasNext()) {
-                    if (it.next().equals(maxUnsorted)) {
-                        it.remove();
-                        break;
-                    }
-                }
+                odeberVUnsorted(maxUnsorted);
 
-                T sortedLast = sortedPart.odeberPosledni();
+                T sortedLast = sortedPart.odeberPosledni(); 
                 unsortedPart.vlozPosledni(sortedLast);
 
                 vloz(maxUnsorted);
@@ -267,7 +248,7 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
                 if (lastReturned == null) {
                     throw new IllegalStateException();
                 }
-                
+
                 odeberKonkretní(lastReturned);
 
                 data.remove(--index);
