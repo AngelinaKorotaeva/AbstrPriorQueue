@@ -83,10 +83,39 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
             count--;
         }
         if (!unsortedPart.jePrazdny()) {
-            vloz(unsortedPart.odeberPrvni());
+            T max = najdiMax();
+            odeberVUnsorted(max);
+            vloz(max);
         }
 
         return odebradaData;
+    }
+
+    private void odeberVUnsorted(T t) {
+        Iterator it = unsortedPart.iterator();
+
+        while (it.hasNext()) {
+            T item = (T) it.next();
+            if (item.equals(t)) {
+                it.remove();
+                return;
+            }
+        }
+    }
+
+    private T najdiMax() {
+        T max = unsortedPart.zpristupniPrvni();
+
+        Iterator it = unsortedPart.iterator();
+
+        while (it.hasNext()) {
+            T t = (T) it.next();
+            if (comparator.compare(t, max) > 0) {
+                max = t;
+            }
+        }
+
+        return max;
     }
 
     @Override
@@ -206,15 +235,22 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
 
     @Override
     public Iterator<T> iterator() {
+        ArrayList<T> data = new ArrayList<>();
+
+        for (Object t : sortedPart) {
+            data.add((T) t);
+        }
+        for (Object t : unsortedPart) {
+            data.add((T) t);
+        }
+
         return new Iterator<T>() {
-            private IAbstrDoubleList<T> currentList = sortedPart;
-            private T current = currentList.jePrazdny() ? null : currentList.zpristupniPrvni();
+            private int index = 0;
             private T lastReturned = null;
-            private boolean inSorted = true;
 
             @Override
             public boolean hasNext() {
-                return current != null;
+                return index < data.size();
             }
 
             @Override
@@ -222,25 +258,7 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
                 if (!hasNext()) {
                     throw new NoSuchElementException();
                 }
-
-                lastReturned = current;
-
-                try {
-                    if (inSorted) {
-                        current = currentList.zpristupniNaslednika();
-                    } else {
-                        current = currentList.zpristupniNaslednika();
-                    }
-                } catch (NullPointerException ex) {
-                    if (inSorted) {
-                        currentList = unsortedPart;
-                        inSorted = false;
-                        current = currentList.jePrazdny() ? null : currentList.zpristupniPrvni();
-                    } else {
-                        current = null;
-                    }
-                }
-
+                lastReturned = data.get(index++);
                 return lastReturned;
             }
 
@@ -249,25 +267,53 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
                 if (lastReturned == null) {
                     throw new IllegalStateException();
                 }
-                IAbstrDoubleList<T> list = inSorted ? sortedPart : unsortedPart;
-                list.zpristupniPrvni();
-                while (true) {
-                    T data = list.zpristupniAktualni();
-                    if (data.equals(lastReturned)) {
-                        list.odeberAktualni();
-                        break;
-                    }
-                    try {
-                        list.zpristupniNaslednika();
-                    } catch (NullPointerException ex) {
-                        break; 
-                    }
-                }
+                
+                odeberKonkretní(lastReturned);
 
+                data.remove(--index);
                 lastReturned = null;
-                count--;
             }
         };
+    }
+
+    private void odeberKonkretní(T item) {
+        prvekNeniNull(item);
+
+        if (!sortedPart.jePrazdny()) {
+            sortedPart.zpristupniPrvni();
+            while (true) {
+                T current = sortedPart.zpristupniAktualni();
+                if (current.equals(item)) {
+                    sortedPart.odeberAktualni();
+                    count--;
+                    return;
+                }
+                try {
+                    sortedPart.zpristupniNaslednika();
+                } catch (NullPointerException ex) {
+                    break;
+                }
+            }
+        }
+
+        if (!unsortedPart.jePrazdny()) {
+            unsortedPart.zpristupniPrvni();
+            while (true) {
+                T current = unsortedPart.zpristupniAktualni();
+                if (current.equals(item)) {
+                    unsortedPart.odeberAktualni();
+                    count--;
+                    return;
+                }
+                try {
+                    unsortedPart.zpristupniNaslednika();
+                } catch (NullPointerException ex) {
+                    break;
+                }
+            }
+        }
+
+        throw new NoSuchElementException();
     }
 
     private void prazdnySeznam() {
