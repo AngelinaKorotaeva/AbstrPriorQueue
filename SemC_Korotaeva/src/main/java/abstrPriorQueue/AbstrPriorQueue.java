@@ -253,11 +253,45 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
                     throw new IllegalStateException();
                 }
 
-                activeIt.remove();
-                count--;
+                odeberKonkretni(lastReturned);
                 lastReturned = null;
             }
         };
+    }
+
+    private void odeberKonkretni(T item) {
+        prvekNeniNull(item);
+
+        try {
+            sortedPart.zpristupniPrvni();
+            do {
+                if (sortedPart.zpristupniAktualni().equals(item)) {
+                    sortedPart.odeberAktualni();
+                    count--;
+                    if (!unsortedPart.jePrazdny()) {
+                        T max = najdiMax();
+                        odeberVUnsorted(max);
+                        vloz(max);
+                    }
+                    return;
+                }
+                sortedPart.zpristupniNaslednika();
+            } while (true);
+        } catch (NullPointerException | NoSuchElementException ex) {
+        }
+
+        try {
+            unsortedPart.zpristupniPrvni();
+            do {
+                if (unsortedPart.zpristupniAktualni().equals(item)) {
+                    unsortedPart.odeberAktualni();
+                    count--;
+                    return;
+                }
+                unsortedPart.zpristupniNaslednika();
+            } while (true);
+        } catch (NullPointerException | NoSuchElementException ex) {
+        }
     }
 
     private void prazdnySeznam() {
