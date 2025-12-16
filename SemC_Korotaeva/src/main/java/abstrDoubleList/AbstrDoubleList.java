@@ -247,6 +247,7 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
         return new Iterator<T>() {
             private Node<T> prvek = prvni;
             private Node<T> posledniNext = null;
+            private boolean canRemove = false;
 
             @Override
             public boolean hasNext() {
@@ -260,7 +261,37 @@ public class AbstrDoubleList<T> implements IAbstrDoubleList<T> {
                 }
                 posledniNext = prvek;
                 prvek = prvek.naslednik;
+                canRemove = true;
                 return posledniNext.data;
+            }
+
+            @Override
+            public void remove() {
+                if (!canRemove) {
+                    throw new IllegalStateException();
+                }
+
+                if (posledniNext == prvni) {
+                    prvni = posledniNext.naslednik;
+                    if (prvni != null) {
+                        prvni.predchudce = null;
+                    }
+                    if (posledniNext == posledni) {
+                        posledni = null;
+                    }
+                } else if (posledniNext == posledni) {
+                    posledni = posledniNext.predchudce;
+                    if (posledni != null) {
+                        posledni.naslednik = null;
+                    }
+                } else {
+                    posledniNext.predchudce.naslednik = posledniNext.naslednik;
+                    posledniNext.naslednik.predchudce = posledniNext.predchudce;
+                }
+
+                pocetPrvku--;
+                posledniNext = null;
+                canRemove = false;
             }
         };
     }

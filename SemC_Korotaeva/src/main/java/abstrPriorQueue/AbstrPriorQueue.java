@@ -2,7 +2,6 @@ package abstrPriorQueue;
 
 import abstrDoubleList.AbstrDoubleList;
 import abstrDoubleList.IAbstrDoubleList;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
@@ -144,7 +143,7 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
 
                 odeberVUnsorted(maxUnsorted);
 
-                T sortedLast = sortedPart.odeberPosledni(); 
+                T sortedLast = sortedPart.odeberPosledni();
                 unsortedPart.vlozPosledni(sortedLast);
 
                 vloz(maxUnsorted);
@@ -216,22 +215,27 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
 
     @Override
     public Iterator<T> iterator() {
-        ArrayList<T> data = new ArrayList<>();
-
-        for (Object t : sortedPart) {
-            data.add((T) t);
-        }
-        for (Object t : unsortedPart) {
-            data.add((T) t);
-        }
-
         return new Iterator<T>() {
-            private int index = 0;
+
+            private final Iterator<T> itSorted = sortedPart.iterator();
+            private final Iterator<T> itUnsorted = unsortedPart.iterator();
+
+            private Iterator<T> activeIt = itSorted;
+            private boolean inSorted = true;
+
             private T lastReturned = null;
 
             @Override
             public boolean hasNext() {
-                return index < data.size();
+                if (activeIt.hasNext()) {
+                    return true;
+                }
+                if (inSorted) {
+                    inSorted = false;
+                    activeIt = itUnsorted;
+                    return activeIt.hasNext();
+                }
+                return false;
             }
 
             @Override
@@ -239,7 +243,7 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
                 if (!hasNext()) {
                     throw new NoSuchElementException();
                 }
-                lastReturned = data.get(index++);
+                lastReturned = activeIt.next();
                 return lastReturned;
             }
 
@@ -249,52 +253,11 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
                     throw new IllegalStateException();
                 }
 
-                odeberKonkretní(lastReturned);
-
-                data.remove(--index);
+                activeIt.remove();
+                count--;
                 lastReturned = null;
             }
         };
-    }
-
-    private void odeberKonkretní(T item) {
-        prvekNeniNull(item);
-
-        if (!sortedPart.jePrazdny()) {
-            sortedPart.zpristupniPrvni();
-            while (true) {
-                T current = sortedPart.zpristupniAktualni();
-                if (current.equals(item)) {
-                    sortedPart.odeberAktualni();
-                    count--;
-                    return;
-                }
-                try {
-                    sortedPart.zpristupniNaslednika();
-                } catch (NullPointerException ex) {
-                    break;
-                }
-            }
-        }
-
-        if (!unsortedPart.jePrazdny()) {
-            unsortedPart.zpristupniPrvni();
-            while (true) {
-                T current = unsortedPart.zpristupniAktualni();
-                if (current.equals(item)) {
-                    unsortedPart.odeberAktualni();
-                    count--;
-                    return;
-                }
-                try {
-                    unsortedPart.zpristupniNaslednika();
-                } catch (NullPointerException ex) {
-                    break;
-                }
-            }
-        }
-
-        throw new NoSuchElementException();
     }
 
     private void prazdnySeznam() {

@@ -40,7 +40,7 @@ public class PriorQueueZaznam implements IPriorQueueZaznam<Zaznam> {
                 return z;
             }
         }
-
+        preorganizuj();
         return null;
     }
 
