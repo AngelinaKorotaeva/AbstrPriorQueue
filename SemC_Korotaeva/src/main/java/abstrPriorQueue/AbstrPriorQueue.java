@@ -216,7 +216,6 @@ public class AbstrPriorQueue<T> implements IAbstrPriorQueue<T> {
     @Override
     public Iterator<T> iterator() {
         return new Iterator<T>() {
-
             private final Iterator<T> itSorted = sortedPart.iterator();
             private final Iterator<T> itUnsorted = unsortedPart.iterator();
 
